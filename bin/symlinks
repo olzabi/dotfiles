@@ -39,6 +39,8 @@ links() {
 create_symlinks() {
   require_config
   info "Creating symbolic links..."
+  # untracked: a fresh clone has no active mode yet, and the links through it need one (bin/darkvoid-mode switches it)
+  [ -e themes/current ] || ln -sfn dark themes/current
   local created=0 skipped=0 warned=0
   while IFS=: read -r source target || [ -n "$source" ]; do
     if [[ -z "$source" || -z "$target" || "$source" == \#* ]]; then

@@ -26,19 +26,11 @@ run = [
 
 [tasks."services:enable"]
 description = "Enable the systemd user units linked from symlinks.conf"
-run = "systemctl --user daemon-reload && systemctl --user enable --now keypoints.service keypoints-label.timer hush-digest.timer"
+run = "systemctl --user daemon-reload && systemctl --user enable --now hush-digest.timer"
 
 [tasks."shell:zsh"]
 description = "Make zsh the login shell (asks for your password)"
 run = '[ "$(getent passwd "$USER" | cut -d: -f7)" = /usr/bin/zsh ] || chsh -s /usr/bin/zsh'
-
-[tasks.check]
-description = "Run the hk linters on the whole repo (secrets, shell, lua, yaml, ts)"
-run = "hk check --all"
-
-[tasks.fix]
-description = "Apply hk's fixers (shfmt, stylua, oxfmt) to the whole repo"
-run = "hk fix --all"
 
 [tasks."completions:update"]
 description = "Generate zsh completions for mise-installed tools"
@@ -128,5 +120,3 @@ depends = ["*:update"]
 "github:chojs23/concord" = "latest"
 "github:graykode/abtop" = "latest"
 "github:wger-project/wger" = "latest"
-hk = { version = "latest", workflow = "release.yml" }
-pkl = "latest"

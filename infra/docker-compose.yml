@@ -5,7 +5,7 @@ services:
   postgres:
     image: postgres:${POSTGRES_VERSION:-18}-alpine
     container_name: postgres
-    restart: unless-stopped
+    restart: always # podman-restart.service starts it at boot
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
@@ -23,7 +23,40 @@ services:
     networks:
       - db_psql
     profiles: [postgres, sql, all]
-    command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements"]
+    # The 64 MB default /dev/shm crashed parallel queries (2026-11-29); syncfs: crash recovery syncs the disk in one
+    # call instead of fsyncing millions of table files; larger WAL and buffers: fewer checkpoints during big imports.
+    # 2026-12-02: sized for replaying a ~100 GB database on a 62 GB / 16-thread machine;
+    # max_locks: thousands of workspace tables in one transaction; mem_limit: one runaway query cannot take the machine.
+    shm_size: 4g
+    mem_limit: 24g
+    command:
+      - postgres
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+      - -c
+      - recovery_init_sync_method=syncfs
+      - -c
+      - max_wal_size=32GB
+      - -c
+      - checkpoint_timeout=15min
+      - -c
+      - shared_buffers=8GB
+      - -c
+      - effective_cache_size=20GB
+      - -c
+      - work_mem=32MB
+      - -c
+      - maintenance_work_mem=1GB
+      - -c
+      - max_locks_per_transaction=1024
+      - -c
+      - max_connections=200
+      - -c
+      - max_worker_processes=16
+      - -c
+      - max_parallel_workers=8
+      - -c
+      - max_parallel_workers_per_gather=4
   mysql:
     image: mysql:${MYSQL_VERSION:-8.4}
     container_name: mysql
@@ -49,7 +82,7 @@ services:
   searxng:
     image: docker.io/searxng/searxng:${SEARXNG_VERSION:-latest}
     container_name: searxng
-    restart: unless-stopped
+    restart: always # podman-restart.service starts it at boot
     env_file:
       - ${SEARXNG_ENV_FILE:-./searxng/.env}
     environment:
