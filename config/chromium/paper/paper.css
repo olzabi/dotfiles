@@ -1,0 +1,5 @@
+/* dim-light for websites: white -> #d2cec8, within 2 levels of the paper (#d3ceca). Dark mode is Dark Reader's job
+   (themes/auto/darkreader.json). Fullscreen video keeps true colours. */
+@media (prefers-color-scheme: light) and (not (display-mode: fullscreen)) {
+  :root { filter: brightness(.79) sepia(.12) !important; }
+}

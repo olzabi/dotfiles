@@ -1,6 +1,7 @@
 include "startup.kdl"
 include "general.kdl"
 include "layout.kdl"
+include "theme.kdl"
 include "rules.kdl"
 include "workspaces.kdl"
 
@@ -10,3 +11,9 @@ include "binds/scroll.kdl"
 include "binds/ws.kdl"
 include "binds/custom.kdl"
 include "binds/audio.kdl"
+include "binds/display.kdl"
+
+include "noctalia.kdl"
+
+// This machine only, untracked: extra workspaces, rules and binds. Last, so it wins.
+include optional=true "local.kdl"

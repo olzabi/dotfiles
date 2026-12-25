@@ -1,12 +1,19 @@
 // niri is started directly (not niri-session): hand the Wayland env to systemd/dbus so portals (dark mode, file picker, screencast) can start.
-spawn-at-startup "dbus-update-activation-environment" "--systemd" "WAYLAND_DISPLAY" "DISPLAY" "XDG_CURRENT_DESKTOP" "NIRI_SOCKET"
-spawn-at-startup "~/.config/waybar/launch.sh"
-// still frame of workshop 3411797914 (Mac Baconai), extracted from its scene.pkg; live wpe cost ~1.5 GB VRAM
-spawn-sh-at-startup "swaybg -c '#1c1c1c' -o HDMI-A-2 -i ~/Media/Wallpapers/mac-baconai.jpg -m fill"
-spawn-at-startup "mako"
-spawn-at-startup "chromium"
+spawn-at-startup "dbus-update-activation-environment" "--systemd" "WAYLAND_DISPLAY" "DISPLAY" "XDG_CURRENT_DESKTOP" "NIRI_SOCKET" "QT_QPA_PLATFORMTHEME"
+spawn-at-startup "noctalia" // bar, notifications, launcher (config/noctalia); replaces waybar + mako
+spawn-sh-at-startup "swaybg -c '#1c1c1c' -o HDMI-A-3 -i ~/Media/Wallpapers/mac-baconai.jpg -m fill"
 spawn-at-startup "sh" "-c" "wl-paste --watch cliphist store"
-spawn-at-startup "kitty" "-e" "tmux" "new-session" "-A" "-s" "main"
+// Puts named workspaces back on their monitor after a monitor drops and reconnects (bin/niri-home-workspaces).
+spawn-sh-at-startup "~/Dotfiles/bin/niri-home-workspaces"
+
+// Apps. Chromium and Orca are pinned to dev on the big monitor and chat apps to chat (workspaces.kdl), so the
+// order here doesn't matter. Chromium restores its own windows; move the video one to the small monitor by hand.
+spawn-sh-at-startup "niri msg action focus-workspace dev"
+spawn-at-startup "chromium"
+spawn-at-startup "orca-ide"
+spawn-at-startup "Telegram"
+spawn-at-startup "discord"
+// Containers come back through the user podman.socket + podman-restart.service (no Podman Desktop needed).
 
 // niri exports XCURSOR_THEME/XCURSOR_SIZE from its cursor block; mirror them for GTK apps
 // and for X11 apps (xwayland-satellite), which fall back to the "default" icon theme.

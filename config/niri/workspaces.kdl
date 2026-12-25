@@ -1,37 +1,42 @@
-// Named workspaces come first on their monitor, so Mod+1.. still map to them.
-workspace "dev"   { open-on-output "HDMI-A-2"; }
-workspace "web"   { open-on-output "HDMI-A-2"; }
-workspace "games" { open-on-output "HDMI-A-2"; }
-workspace "chat"  { open-on-output "HDMI-A-1"; }
-workspace "notes" { open-on-output "HDMI-A-1"; }
+// Big monitor (HDMI-A-3) holds the named workspaces in priority order, under niri's empty one at the top:
+// secondary (spare), dev (everything without a rule), chat. Unnamed ones appear above and below as needed;
+// Mod+2..4 reach the named ones by name, so dev stays Mod+3 however many there are (binds/ws.kdl).
+// Small monitor (HDMI-A-2) is for videos only.
+workspace "secondary" { open-on-output "HDMI-A-3"; }
+workspace "dev" { open-on-output "HDMI-A-3"; }
+workspace "chat" { open-on-output "HDMI-A-3"; }
 
-// Terminals and browser: only place them at login, so new ones open where you are.
+// Pinned so a login while a monitor is still re-linking can't drop them on the small one.
 window-rule {
-    match at-startup=true app-id="^(kitty|com\\.mitchellh\\.ghostty)$"
-    exclude app-id="^popup-"
+    match app-id="^(chromium|orca-ide)$"
     open-on-workspace "dev"
 }
-window-rule {
-    match at-startup=true app-id="^(chromium|firefox)$"
-    exclude title="^(Picture in picture|Picture-in-Picture)$"
-    open-on-workspace "web"
-}
 
-// Single-purpose apps always go to their home.
-window-rule {
-    match app-id="^steam$"
-    match app-id=r#"^steam_app_\d+$"#
-    match app-id="^gamescope$"
-    exclude title=r#"^notificationtoasts_\d+_desktop$"#
-    open-on-workspace "games"
-}
 window-rule {
     match app-id=r#"^org\.telegram\.desktop"#
     match app-id="^discord$"
     exclude title="^Media viewer$"
     open-on-workspace "chat"
 }
+
+// At login they open in the background; opened later (tray, launcher) they take focus as usual.
 window-rule {
-    match app-id="^obsidian$"
-    open-on-workspace "notes"
+    match app-id=r#"^org\.telegram\.desktop"# at-startup=true
+    match app-id="^discord$" at-startup=true
+    open-focused false
+}
+
+// Small monitor: the video browser (its own profile and app-id so niri can tell it apart; startup.kdl, Mod+A) and video players.
+window-rule {
+    match app-id="^chromium-side$"
+    match app-id="^(mpv|vlc)$"
+    exclude title="^Picture[- ]in[- ][Pp]icture$"
+    open-on-output "HDMI-A-2"
+}
+
+// Rnote (pen notes) on the iPad when Extend is on; otherwise niri opens it where you are.
+window-rule {
+    match app-id=r#"^com\.github\.flxzt\.rnote$"#
+    open-on-output "DP-1"
+    open-maximized true
 }

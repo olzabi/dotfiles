@@ -1,0 +1,7 @@
+{
+  "manifest_version": 3,
+  "name": "dim-light paper",
+  "version": "1",
+  "description": "Tints websites to paper in light mode.",
+  "content_scripts": [{ "matches": ["<all_urls>"], "css": ["paper.css"], "run_at": "document_start" }]
+}

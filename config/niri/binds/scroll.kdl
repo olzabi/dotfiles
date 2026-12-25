@@ -12,4 +12,6 @@ binds {
     Mod+Shift+WheelScrollUp        cooldown-ms=150 { focus-workspace-up; }
     Mod+Ctrl+Shift+WheelScrollDown cooldown-ms=150 { move-column-to-workspace-down; }
     Mod+Ctrl+Shift+WheelScrollUp   cooldown-ms=150 { move-column-to-workspace-up; }
+    Mod+Alt+Shift+WheelScrollDown  cooldown-ms=150 { move-workspace-down; }
+    Mod+Alt+Shift+WheelScrollUp    cooldown-ms=150 { move-workspace-up; }
 }

@@ -1,0 +1,25 @@
+{
+  "HighEfficiencyModeEnabled": true,
+  "MemorySaverModeSavings": 1,
+  "TabDiscardingExceptions": ["localhost", "127.0.0.1", "claude.ai", "github.com"],
+  "BackgroundModeEnabled": false,
+  "MetricsReportingEnabled": false,
+  "UrlKeyedAnonymizedDataCollectionEnabled": false,
+  "GenAILocalFoundationalModelSettings": 1,
+  "GeminiSettings": 1,
+  "AIModeSettings": 1,
+  "RestoreOnStartup": 1,
+  "ExtensionSettings": {
+    "eimadpbcbfnmbkopoojfekhnkhdbieeh": {"installation_mode": "normal_installed", "update_url": "https://clients2.google.com/service/update2/crx"},
+    "ddkjiahejlhfcafbddmgiahcphecmpfh": {"installation_mode": "normal_installed", "update_url": "https://clients2.google.com/service/update2/crx"},
+    "jinjaccalgkegednnccohejagnlnfdag": {"installation_mode": "normal_installed", "update_url": "https://clients2.google.com/service/update2/crx"},
+    "hfjbmagddngcpeloejdejnfgbamkjaeg": {"installation_mode": "normal_installed", "update_url": "https://clients2.google.com/service/update2/crx"},
+    "omoinegiohhgbikclijaniebjpkeopip": {"installation_mode": "normal_installed", "update_url": "https://clients2.google.com/service/update2/crx"},
+    "ajopnjidmegmdimjlfnijceegpefgped": {"installation_mode": "normal_installed", "update_url": "https://clients2.google.com/service/update2/crx"},
+    "ammjkodgmmoknidbanneddgankgfejfh": {"installation_mode": "normal_installed", "update_url": "https://clients2.google.com/service/update2/crx"},
+    "bggfcpfjbdkhfhfmkjpbhnkhnpjjeomc": {"installation_mode": "normal_installed", "update_url": "https://clients2.google.com/service/update2/crx"},
+    "emffkefkbkpkgpdeeooapgaicgmcbolj": {"installation_mode": "normal_installed", "update_url": "https://clients2.google.com/service/update2/crx"},
+    "lodcanccmfbpjjpnngindkkmiehimile": {"installation_mode": "normal_installed", "update_url": "https://clients2.google.com/service/update2/crx"},
+    "nffaoalbilbmmfgbnbgppjihopabppdk": {"installation_mode": "normal_installed", "update_url": "https://clients2.google.com/service/update2/crx"}
+  }
+}
