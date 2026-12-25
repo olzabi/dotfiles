@@ -190,6 +190,10 @@ start = ["workspaces", "neko", "media"]
 center = ["clock", "audio_vis", "mic_viz"]
 end = ["pomodoro", "weather", "tablet"]
 
+[bar.fun.monitor.laptop]
+match = "eDP-1"
+enabled = false
+
 [bar.fun.monitor.lg]
 match = "HDMI-A-3"
 enabled = false
@@ -217,6 +221,10 @@ capsule_radius = 7.0
 start = ["workspaces"]
 center = ["clock"]
 end = ["volume", "tablet"]
+
+[bar.ipad.monitor.laptop]
+match = "eDP-1"
+enabled = false
 
 [bar.ipad.monitor.lg]
 match = "HDMI-A-3"
