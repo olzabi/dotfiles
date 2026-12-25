@@ -25,7 +25,8 @@ export LANG=en_US.UTF-8
 
 export YAZI_CONFIG_HOME="$DOTFILES_CONFIG/yazi"
 export BAT_CONFIG_DIR="$DOTFILES_CONFIG/bat"
-export STARSHIP_CONFIG="$DOTFILES_CONFIG/starship.toml"
+export STARSHIP_CONFIG="$DOTFILES_THEMES/current/starship.toml" # dark or light (bin/darkvoid-mode)
+[[ -e $STARSHIP_CONFIG ]] || STARSHIP_CONFIG="$DOTFILES_THEMES/dark/starship.toml"
 
 _prepend_path "$XDG_LOCAL_HOME/bin"
 _prepend_path "$DOTFILES/bin"
@@ -51,20 +52,17 @@ if [[ ! -d "$HIST_DIR" ]]; then
   touch "$HIST_DIR/.zsh_history" \
     "$HIST_DIR/.psql_history" \
     "$HIST_DIR/.mysql_history" \
-    "$HIST_DIR/.python_history" \
-    "$HIST_DIR/.psysh_history"
+    "$HIST_DIR/.python_history"
 fi
 export HISTFILE="$HIST_DIR/.zsh_history"
 export PSQL_HISTORY="$HIST_DIR/.psql_history"
 export MYSQL_HISTFILE="$HIST_DIR/.mysql_history"
 export PYTHON_HISTORY="$HIST_DIR/.python_history"
-export PSYSH_CONFIG="$HIST_DIR/psysh_history"
 
-export EZA_CONFIG_DIR="$DOTFILES_THEMES/eza"
+export EZA_CONFIG_DIR="$DOTFILES_THEMES/current/eza"
 export EZA_COLORS="di=1;34:ln=36:ex=1;32"
 
 export RIPGREP_CONFIG_PATH="$DOTFILES/home/.ripgreprc"
-export ZELLIJ_CONFIG_DIR="$DOTFILES_CONFIG/zellij"
 export ATUIN_CONFIG_DIR="$DOTFILES_CONFIG/atuin" # history db stays in ~/.atuin/data
 
 #* C++
@@ -91,7 +89,7 @@ _append_path "$GOPATH/bin"
 
 #* rust
 # ---------
-export RUSTUP_HOME="$XDG_CONFIG_HOME/.rustup"
+export RUSTUP_HOME="$XDG_DATA_HOME/rustup"
 export CARGO_HOME="$XDG_CONFIG_HOME/.cargo"
 
 _prepend_path "$CARGO_HOME/bin"
@@ -99,15 +97,13 @@ _prepend_path "$CARGO_HOME/bin"
 # ---------
 export PNPM_HOME="$XDG_DATA_HOME/pnpm"
 export BUN_INSTALL="$XDG_CONFIG_HOME/.bun"
+export COMPOSER_HOME="$XDG_CONFIG_HOME/.composer"
 
 _prepend_path "$PNPM_HOME"
 _prepend_path "$BUN_INSTALL/bin"
-_prepend_path "$XDG_CONFIG_HOME/.composer/vendor/bin"
+_prepend_path "$COMPOSER_HOME/vendor/bin"
 
-#* git
-# ---------
 export GH_DASH_CONFIG="$XDG_CONFIG_HOME/gh-dash/config.yml"
-
 
 # export PI_CODING_AGENT_DIR="$DOTFILES_AI/pi/agent"
 export CLAUDE_CONFIG_DIR=$DOTFILES_AI/claude
@@ -118,3 +114,14 @@ export OLLAMA_KEEP_ALIVE=10m
 export CLAUDE_CODE_ENABLE_EXPERIMENTAL_ADVISOR_TOOL=1
 
 _prepend_path "$OPENCODE_CONFIG_DIR/bin"
+
+(( $+commands[wine] )) && export WINEPREFIX="$XDG_CONFIG_HOME/.wine"
+(( $+commands[gpg] )) && export GNUPGHOME="$XDG_DATA_HOME/gnupg"
+
+# Rustup (dir check: ~/.cargo/bin may not be on PATH yet at this point in .zshenv)
+
+# Headroom
+if [[ -d $XDG_DATA_HOME/headroom ]]; then
+  export HEADROOM_WORKSPACE_DIR="$XDG_DATA_HOME/headroom"
+  export HEADROOM_CONFIG_DIR="$XDG_CONFIG_HOME/.headroom"
+fi

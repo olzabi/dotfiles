@@ -1,7 +1,7 @@
 # worktrunk (wt): everything about worktrees except creating agents' ones. Claude creates those itself
 # (claude --worktree, isolated subagents: .claude/worktrees/<name>, branch worktree-<name>, sparse from the start);
 # its worktrunk plugin is off, agents/claude/hooks/wt-marker.sh keeps 🤖/💬 in `wt list`.
-# wt creates manual and PR worktrees (lazygit N/O, gh-dash T/A, herdr-app New worktree), lists, merges and
+# wt creates manual and PR worktrees (lazygit N/O, gh-dash T/A), lists, merges and
 # removes all of them (bin/wt-rm drops a dead Claude session's lock first).
 
 # Same folder as Claude's own, so every tool finds them in one place; ignored globally (git/ignore).

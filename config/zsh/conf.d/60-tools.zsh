@@ -11,7 +11,7 @@ _eval starship init zsh
 _eval direnv hook zsh
 _eval wt config shell init zsh
 _eval tv init zsh # its ctrl-r is taken over by atuin below
-(( $+widgets[tv-smart-autocomplete] )) && bindkey '^[t' tv-smart-autocomplete # alt-t: herdr-app owns ctrl-t (tab.new)
+(( $+widgets[tv-smart-autocomplete] )) && bindkey '^[t' tv-smart-autocomplete
 _eval atuin init zsh --disable-up-arrow # after fzf --zsh so atuin owns ctrl-r; up-arrow stays prefix search (10-keys.zsh)
 
 # ctrl-o: yazi in the current dir; quitting with `q` cds the shell to where yazi was (yy in 17-functions.zsh)

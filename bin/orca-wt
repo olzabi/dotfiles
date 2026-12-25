@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Get a worktree from worktrunk and open it in Orca: the one path lazygit (N/O) and gh-dash (T/A) use, so every
+# worktree gets wt's path template and hooks (repo setup) like Claude's do.
+#   orca-wt [-C repo] [--agent [task]] <wt switch args>   e.g.  orca-wt -c fix/login   orca-wt pr:42
+# With --agent it also starts claude there, with a first message if given. Without Orca running it just prints the path.
+set -euo pipefail
+task="" agent=0
+[ "${1:-}" = -C ] && { cd "$2"; shift 2; }
+if [ "${1:-}" = --agent ]; then
+  agent=1; shift
+  case ${1:-} in -*|pr:*|"") ;; *) [ $# -gt 1 ] && { task=$1; shift; } ;; esac
+fi
+[ $# -gt 0 ] || { echo "usage: orca-wt [-C repo] [--agent [task]] <wt switch args>" >&2; exit 2; }
+
+err=$(mktemp); trap 'rm -f "$err"' EXIT
+# callers like gh-dash and lazygit hide a failed command's output: say why as a desktop notification
+fail() { cat "$err" >&2; notify-send -a orca-wt "$1" "$(sed -E 's/\x1b\[[0-9;]*m//g' "$err" | grep -E '✗|fatal|rror' | tail -3)" 2>/dev/null || true; exit 1; }
+path=$(wt switch "$@" --no-cd --yes --format json 2>"$err" | jq -er .path) || fail "wt switch $* failed"
+echo "$path"
+
+orca=${ORCA_CLI_COMMAND:-orca-ide} # never bare `orca`: outside Orca that is the screen reader
+"$orca" status >/dev/null 2>&1 || exit 0
+"$orca" worktree activate --worktree "path:$path" >/dev/null 2>"$err" || fail "Orca could not open $path"
+if [ $agent = 1 ]; then
+  "$orca" agent launch --agent claude --worktree "path:$path" ${task:+--prompt "$task"} --focus >/dev/null 2>"$err" || fail "Orca could not start claude"
+fi

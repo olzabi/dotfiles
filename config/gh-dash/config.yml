@@ -25,27 +25,33 @@ repoPaths:
 pager:
   diff: hunk pager # d: diff in hunk instead of less
 
-# Worktrees through bin/herdr-wt (worktrunk + a herdr-app space), so a PR checkout gets the same path,
-# hooks and repo setup as Claude's worktrees and lands as its own space instead of inside this popup.
+# Worktrees through bin/orca-wt (worktrunk + Orca), so a PR checkout gets the same path,
+# hooks and repo setup as Claude's worktrees and opens as its own Orca worktree.
 keybindings:
   prs:
     - key: T
-      name: worktree → herdr space
-      command: herdr-wt -C {{.RepoPath}} pr:{{.PrNumber}}
+      name: worktree → Orca
+      command: orca-wt -C {{.RepoPath}} pr:{{.PrNumber}}
     - key: A
       name: claude reviews it in its worktree
       command: >-
-        herdr-wt -C {{.RepoPath}} --agent "Review PR #{{.PrNumber}} ({{.HeadRefName}}): gh pr view {{.PrNumber}}
+        orca-wt -C {{.RepoPath}} --agent "Review PR #{{.PrNumber}} ({{.HeadRefName}}): gh pr view {{.PrNumber}}
         and its diff against the base. Read-only: report bugs, risky spots and missing tests, most severe first,
         with file:line." pr:{{.PrNumber}}
     - key: z # g = jump to top
       name: lazygit
       command: cd {{.RepoPath}} && lazygit
-    - key: D
-      name: review in hunk
-      command: hunk gh pr {{.PrNumber}} --repo {{.RepoName}}
+    # local worktree of the head branch first (unpushed and uncommitted work too, live); else GitHub, where hunk
+    # needs the gh login's token (it reads only GH_TOKEN). Enter; d stays the plain diff: gh pr diff | hunk pager.
+    - key: enter
+      name: review in hunk (local worktree, else GitHub)
+      command: >-
+        cd {{.RepoPath}} &&
+        wt=$(git worktree list --porcelain | awk -v b=refs/heads/{{.HeadRefName}} '$1=="worktree"{w=$2} $1=="branch" && $2==b {print w; exit}');
+        if [ -n "$wt" ]; then cd "$wt" && hunk diff "$(git merge-base HEAD origin/{{.BaseRefName}} 2>/dev/null || echo origin/{{.BaseRefName}})" --watch;
+        else GH_TOKEN=$(gh auth token) hunk gh pr {{.PrNumber}} --repo {{.RepoName}}; fi
 
-# Same palette as herdr (config/herdr/config.toml [theme.custom]).
+# darkvoid palette (themes/dark).
 theme:
   colors:
     text:

@@ -12,7 +12,25 @@ else
 fi
 
 if command -v claude >/dev/null 2>&1; then
+  # settings.json env.CLAUDE_CODE_PLUGIN_DIRS replaces Orca's value, so pass its subagent-view plugin as a flag.
+  # --channels: the Telegram bot only connects in sessions started with this flag (pairing is already done).
+  alias claude='claude --channels plugin:telegram@claude-plugins-official ${ORCA_CLAUDE_AGENT_VIEW_PLUGIN_DIR:+--plugin-dir=$ORCA_CLAUDE_AGENT_VIEW_PLUGIN_DIR}'
   alias cc="claude"
+  alias cr="claude -r"
+fi
+
+if command -v mise >/dev/null 2>&1; then
+  misei() {
+    MISE_MINIMUM_RELEASE_AGE=0 mise install "$@"
+  }
+
+  # Install and activate globally in one go
+  miseig() {
+    MISE_MINIMUM_RELEASE_AGE=0 mise use -g "$@"
+  }
+  alias m="mise"
+  alias mi="misei"
+  alias mug="miseig"
 fi
 
 alias -- -='cd -'
@@ -31,17 +49,12 @@ alias -g ....='../../..'
 alias -g .....='../../../..'
 alias -g ......='../../../../..'
 
-
-alias sudo='sudo '
-alias view="xdg-open"
-# alias rm='trash'
+alias history='fc -fl 1'
+alias hs='history | grep'
 alias rmrf="rm -rf"
 alias y='yy'
 alias n='nvim'
 alias nt='NVIM_TRY=all nvim' # nvim + trial plugins (config/nvim/lua/try); NVIM_TRY=flash,harpoon for some
-alias tt='tmux new-session -A -s main'
-alias history='fc -fl 1'
-alias hs='history | grep'
 
 if (( $+commands[git] )); then
 	alias ga="git add"
@@ -63,6 +76,8 @@ if (( $+commands[git] )); then
 	alias gt="git tag"
 	alias gu="git reset @ --" #think git unstage
 	alias gx="git reset --hard @"
+
+  alias gpr="git pull --rebase --autostash"
 fi
 
 if (( $+commands[gh] )); then

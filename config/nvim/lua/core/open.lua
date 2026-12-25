@@ -1,7 +1,7 @@
 -- gx / LSP document links go through vim.ui.open. xdg-open on this machine sends
 -- directories to disktree and text files to a terminal vim, so handle paths here:
 -- text files open in this nvim, directories in yazi; URLs and everything else go to xdg-open
--- (firefox for http(s), chromium for pdf/images).
+-- (chromium for http(s), pdf and images).
 local xdg_open = vim.ui.open
 
 ---@diagnostic disable-next-line: duplicate-set-field

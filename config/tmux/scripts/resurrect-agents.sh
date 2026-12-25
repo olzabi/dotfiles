@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # tmux-resurrect post-save-layout hook ($1 = the save file just written): every pane running Claude Code is saved as
 # `claude --resume <its current session id>` (other args kept), so a restore reopens that pane's conversation,
-# like herdr's resume_agents_on_restore. Ids come from Claude's own $CLAUDE_CONFIG_DIR/sessions/<pid>.json.
+# Ids come from Claude's own $CLAUDE_CONFIG_DIR/sessions/<pid>.json.
 set -u
 file=${1:?save file}
 cfg=${CLAUDE_CONFIG_DIR:-$HOME/.claude}

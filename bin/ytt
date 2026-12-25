@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# yt-transcript.sh - save a YouTube transcript as an Obsidian note.
+# yt-transcript.sh - save a YouTube transcript as a Markdown note.
 #
 # Usage: ./yt-transcript.sh <URL> [lang]
 #   Output: <OUT_DIR>/<Video title>.md  (YAML properties + tags + transcript)
 #
 # Env:
 #   OUT_DIR=dir       where to save notes (default: current dir, e.g. your vault folder)
-#   TAGS="a,b"        extra Obsidian tags to add
+#   TAGS="a,b"        extra tags to add
 #   FORCE=1           overwrite an existing note
 #   ASR_ONLY=1        skip subtitles, always transcribe audio (needs transcribe.py)
 #   NO_ASR=1          never fall back to audio transcription
 #   WPM_MIN=70        words/min below which captions count as incomplete (0 disables)
-#   YTDLP_EXTRA="--cookies-from-browser firefox"   extra yt-dlp flags
+#   YTDLP_EXTRA="--cookies-from-browser chromium"   extra yt-dlp flags
 #   TRANSCRIBE_PY=path  explicit path to transcribe.py (Whisper fallback)
 #   PYTHON_BIN=python3  interpreter used for transcribe.py (e.g. a venv's python)
 #
@@ -51,7 +51,7 @@ def safe_name(title, fallback):
 def slug_tag(s):
     s = re.sub(r"[^\w/-]+", "-", s.strip().lower(), flags=re.UNICODE)
     s = re.sub(r"-+", "-", s).strip("-")
-    if s and not re.search(r"\D", s):  # Obsidian tags can't be purely numeric
+    if s and not re.search(r"\D", s):  # note tags can't be purely numeric
         s = "tag-" + s
     return s
 

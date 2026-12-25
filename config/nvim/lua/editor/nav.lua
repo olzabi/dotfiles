@@ -1,5 +1,5 @@
 return {
-  -- vim-tmux-navigator dropped (herdr, not tmux): same keys, nvim windows only
+  -- vim-tmux-navigator dropped: same keys, nvim windows only
   {
     "window-nav",
     virtual = true,

@@ -36,11 +36,11 @@ prepend_fetchers = [
   { url = "*/", run = "git", group = "git" },
 ]
 prepend_previewers = [
-  # bat: darkvoid theme (config/bat/themes), line numbers and git change marks. Markdown stays as source on purpose.
-  { mime = "text/*", run = 'piper -- COLORTERM=truecolor bat --color=always --theme=darkvoid --style=numbers,changes --paging=never --wrap=never --terminal-width="$w" "$1"' },
-  { mime = "application/json", run = 'piper -- COLORTERM=truecolor bat --color=always --theme=darkvoid --style=numbers,changes --paging=never --wrap=never --terminal-width="$w" "$1"' },
-  { mime = "application/*+json", run = 'piper -- COLORTERM=truecolor bat --color=always --theme=darkvoid --style=numbers,changes --paging=never --wrap=never --terminal-width="$w" "$1"' },
-  { mime = "application/{javascript,x-javascript,toml,yaml,x-yaml,x-ndjson}", run = 'piper -- COLORTERM=truecolor bat --color=always --theme=darkvoid --style=numbers,changes --paging=never --wrap=never --terminal-width="$w" "$1"' },
+  # bat: darkvoid-current, the dark or light theme by system mode (themes/mode.d/bat.sh), line numbers and git change marks. Markdown stays as source on purpose.
+  { mime = "text/*", run = 'piper -- COLORTERM=truecolor bat --color=always --theme=darkvoid-current --style=numbers,changes --paging=never --wrap=never --terminal-width="$w" "$1"' },
+  { mime = "application/json", run = 'piper -- COLORTERM=truecolor bat --color=always --theme=darkvoid-current --style=numbers,changes --paging=never --wrap=never --terminal-width="$w" "$1"' },
+  { mime = "application/*+json", run = 'piper -- COLORTERM=truecolor bat --color=always --theme=darkvoid-current --style=numbers,changes --paging=never --wrap=never --terminal-width="$w" "$1"' },
+  { mime = "application/{javascript,x-javascript,toml,yaml,x-yaml,x-ndjson}", run = 'piper -- COLORTERM=truecolor bat --color=always --theme=darkvoid-current --style=numbers,changes --paging=never --wrap=never --terminal-width="$w" "$1"' },
   { mime = "{audio,video,image}/*", run = "mediainfo --no-metadata" },
 ]
 prepend_preloaders = [
@@ -51,13 +51,14 @@ prepend_preloaders = [
 edit = [
   { run = '$EDITOR %s',    block = true, desc = "$EDITOR", for = "linux" },
   { run = 'hunk diff %s1', block = true, desc = "Review diff in Hunk" },
+  { run = 'for f in %s; do orca file open "$f" --focus || notify-send Orca "Cannot open: not in an Orca worktree?"; done', desc = "Open in Orca", for = "linux" },
 ]
 open = [
   { run = 'nvim %s',            desc = "Edit in Neovim",    block = true,  for = "unix" },
   { run = 'xdg-open %s1', orphan = true, desc = "Open with default app", for = "linux" },
 ]
-obsidian = [
-  { run = 'ob %s1', orphan = true, desc = "Open in Obsidian", for = "linux" },
+sheet = [
+  { run = 'xleak -i %s1', block = true, desc = "View spreadsheet (xleak)", for = "linux" },
 ]
 reveal = [
   { run = 'xdg-open "$(dirname -- %s1)"', orphan = true, desc = "Open containing folder", for = "linux" },
@@ -73,13 +74,15 @@ video = [
 image = [
   { run = 'xdg-open %s1', orphan = true, desc = "Open with default app", for = "linux" },
   { run = 'imv %s', orphan = true, desc = "Open image in imv", for = "linux" },
+  { run = 'for f in %s; do orca file open "$f" --focus || notify-send Orca "Cannot open: not in an Orca worktree?"; done', desc = "Open in Orca", for = "linux" },
 ]
 
 [open]
 prepend_rules = [
   { mime = "application/*zip",                               use = [ "extract", "reveal", ] },
 	{ mime = "application/x-{tar,bzip*,7z-compressed,xz,rar}", use = [ "extract", "reveal", ] },
-  { url = "*.{md,markdown}",                                 use = [ "edit", "obsidian", "reveal" ] },
+  { url = "*.{md,markdown}",                                 use = [ "edit", "reveal" ] },
+  { url = "*.{xls,xlsx,xlsm,ods}",                            use = [ "sheet", "reveal" ] },
   { url = "*.blade.php",                                     use = "edit" },
   { url = "*.php",                                           use = "edit" },
   { mime = "image/*",                                        use = "image" },

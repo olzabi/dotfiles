@@ -25,7 +25,6 @@ gen starship starship completions zsh
 gen ast-grep ast-grep completions zsh
 gen glow glow completion zsh
 gen act act completion zsh
-gen herdr herdr completion zsh
 gen jj jj util completion zsh
 
 # shipped as files in the release tarball

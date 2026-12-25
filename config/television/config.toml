@@ -2,7 +2,7 @@
 default_channel = "paths"
 
 [ui]
-theme = "darkvoid"
+theme = "darkvoid-current" # themes/current/television.toml: dark or light (bin/darkvoid-mode)
 
 [ui.input_bar]
 prompt = "❯"
@@ -12,7 +12,7 @@ fallback_channel = "paths"
 
 # One key: alt-t opens tv on the channel the typed command implies (paths otherwise);
 # alt-t again inside tv switches channel. Bound in 60-tools.zsh: `tv init zsh` hard-codes ctrl-t,
-# which herdr-app takes for tab.new. ctrl-r is atuin.
+# which readline uses to swap characters. ctrl-r is atuin.
 [keybindings]
 alt-t = "toggle_remote_control"
 [shell_integration.channel_triggers]

@@ -1,0 +1,18 @@
+#!/bin/sh
+# tg-notify "text"   (or: echo text | tg-notify)   send a message to your Telegram chat; for watchers, timers and agents.
+# Config: ~/.config/tg-notify/env (chmod 600) with TG_TOKEN=<bot token> and TG_CHAT=<chat id>.
+# Without it: the Claude Telegram channel plugin's bot (~/.claude/channels/telegram: .env token, first allowed chat).
+# Nothing configured: does nothing, exit 0. Exit 1 only when Telegram rejects the message.
+E=${TG_NOTIFY_ENV:-$HOME/.config/tg-notify/env}
+C=$HOME/.claude/channels/telegram
+if [ -r "$E" ]; then
+  . "$E"
+elif [ -r "$C/.env" ]; then
+  TG_TOKEN=$(sed -n 's/^TELEGRAM_BOT_TOKEN=//p' "$C/.env")
+  TG_CHAT=$(jq -r '.allowFrom[0] // empty' "$C/access.json" 2>/dev/null)
+fi
+[ -n "${TG_TOKEN:-}" ] && [ -n "${TG_CHAT:-}" ] || exit 0
+if [ $# -gt 0 ]; then t="$*"; else t=$(cat); fi
+[ -n "$t" ] || exit 0
+t=$(printf %.3900s "$t")
+curl -s -m 15 "https://api.telegram.org/bot$TG_TOKEN/sendMessage" --data-urlencode "chat_id=$TG_CHAT" --data-urlencode "text=$t" | grep -q '"ok":true'

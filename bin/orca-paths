@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Usage: orca-paths <path>...
+# Types the paths into an Orca agent's draft as @-mentions, without pressing Enter. Used by yazi (`c s`).
+# Target: an agent in this worktree: one sharing this tab, else one visible in another split, else the latest output.
+# shortcut: Orca reports no "last focused" terminal; use it if the CLI ever does.
+set -euo pipefail
+
+fail() { notify-send -a orca-paths "orca-paths" "$1" 2>/dev/null || true; echo "orca-paths: $1" >&2; exit 1; }
+[ $# -gt 0 ] || exit 0
+
+target=$(orca terminal list --include-visual-layouts --json | jq -r --arg wt "${ORCA_WORKTREE_ID:-}" --arg tab "${ORCA_TAB_ID:-}" --arg me "${ORCA_TERMINAL_HANDLE:-}" '
+  [.result.visualLayouts[]? | .. | objects | .activeTabId // empty] as $visible |
+  [.result.terminals[] | select(.worktreeId == $wt and .agentIdentity != null and .writable and .handle != $me)]
+  | max_by([.tabId == $tab, (.tabId | IN($visible[])), .lastOutputAt]) // empty | "\(.handle)\t\(.worktreePath)"') || fail "cannot list Orca terminals"
+[ -n "$target" ] || fail "no agent terminal in this Orca worktree"
+IFS=$'\t' read -r handle root <<<"$target"
+
+text=""
+for p in "$@"; do
+  p=$(realpath -m -- "$p")
+  case $p in "$root"/*) p=${p#"$root"/} ;; esac
+  case $p in *[[:space:]]*) p="\"$p\"" ;; esac # Claude reads a quoted @"path with spaces"
+  text+="@$p "
+done
+
+orca terminal send --terminal "$handle" --text "$text" >/dev/null || fail "could not send to the agent"

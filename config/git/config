@@ -31,5 +31,5 @@
 	updateRefs = true
 
 [credential]
-	helper = osxkeychain
+	helper = !gh auth git-credential
 
