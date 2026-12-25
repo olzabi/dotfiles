@@ -27,7 +27,7 @@ Noctalia owns the mode (`[theme] mode` dark | light | auto in `config/noctalia/c
 - **One file, both modes** (`auto/`): GTK 4, Noctalia.
   Chromium reads the GTK 4 file too (`--gtk-version=4`, Settings > Appearance > Use GTK); `config/chromium/paper` tints websites in light mode.
 - **Through `current`**: niri (focus ring), bat (and yazi previews, fzf-tab), delta, yazi, television, atuin, starship, eza, glow,
-  lazygit, lazyjj, hunk, rofi, posting, ai-usagebar, Claude Code. New processes read the new file; running
+  lazygit, lazyjj, hunk, rofi, posting, Claude Code. New processes read the new file; running
   ones keep theirs until restarted, except where `mode.d/` reloads them (nvim, niri, bat cache, Claude Code, Chromium, monitor profile).
 
 ## The dim-light rule (`darkvoid-light.py`)

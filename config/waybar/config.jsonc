@@ -8,7 +8,6 @@
     "~/.config/waybar/modules/splitkb.jsonc",
     "~/.config/waybar/modules/system.jsonc",
     "~/.config/waybar/modules/neko.jsonc",
-    "~/.config/waybar/modules/aibar.jsonc",
     "~/.config/waybar/modules/gpu.jsonc"
   ],
 
@@ -21,7 +20,6 @@
     "custom/bluetooth",
     "custom/splitkb",
     "custom/system",
-    "custom/aibar",
     "custom/gpu",
     "wireplumber",
     "network",

@@ -199,7 +199,6 @@ APPS = {
     'lazygit.yml': ('light', light_plain),
     'hunk.toml': ('light', sub(('base = "github-dark-default"', 'base = "github-light-default"'))),
     'lazyjj.toml': ('light', light_plain),
-    'ai-usagebar.toml': ('light', light_plain),
     'posting.yaml': ('light', light_plain),
     'rofi.rasi': ('light', light_plain),
     'fzf-tab.zsh': ('light', fzf),

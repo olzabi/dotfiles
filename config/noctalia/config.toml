@@ -160,8 +160,13 @@ capsule_border = "outline_variant"
 capsule_border_width = 1.0
 capsule_radius = 7.0
 start = ["workspaces", "ribbon", "active_window"]
-center = ["aibar", "clock", "volume"]
+center = ["clock", "volume"]
 end = ["screentools", "splitkb", "bluetooth"]
+
+[bar.main.monitor.laptop]
+match = "eDP-1"
+thickness = 36
+scale = 0.9
 
 [bar.main.monitor.asus]
 match = "HDMI-A-2"
@@ -272,15 +277,6 @@ command = "~/.config/waybar/scripts/neko.sh"
 interval = 0
 [widget.neko.actions]
 left = "exec pkill -USR1 -f waybar/scripts/neko.sh"
-
-[widget.aibar]
-type = "chronica/script:script"
-command = "ai-usagebar --format '{session_pct}% · {session_reset}'"
-interval = 300
-[widget.aibar.actions]
-left = "exec kitty --class popup-aibar -e ai-usagebar-tui"
-scroll_up = "exec ai-usagebar --cycle-next"
-scroll_down = "exec ai-usagebar --cycle-prev"
 
 # Mic input spectrum (the native audio_visualizer only shows output); needs cava.
 [widget.mic_viz]
