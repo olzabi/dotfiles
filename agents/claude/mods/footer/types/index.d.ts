@@ -38,7 +38,7 @@ export type CacheStep = { read: number; written: number; fresh: number; at: numb
 export type Repo = { branch: string | null; worktree?: string; dirty?: number; trees?: number };
 // One worktree of the repository as the worktrees pane last read it: where, which branch, whether it is the session's
 // own; changed files, commits ahead of and behind its upstream (none: no upstream), the last
-// commit (epoch s); and what herdr has open there: a workspace id and the busiest agent's state.
+// commit (epoch s).
 export type Worktree = {
   path: string;
   branch: string | null;
@@ -47,8 +47,6 @@ export type Worktree = {
   ahead?: number;
   behind?: number;
   lastCommit?: number;
-  workspace?: string;
-  agent?: string;
 };
 
 declare module 'claude-code' {

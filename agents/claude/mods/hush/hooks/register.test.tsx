@@ -8,15 +8,6 @@ const ROW = {
   props: { tool_use_id: 't1', tool: 'Bash', input: { command: 'cd x && git log -1', description: 'Show last commit' }, isRunning: false, isErrored: false, isInterrupted: false },
 } as const
 
-test('a JSON MCP result reaches the model as TOON', async ($, on) => {
-  const json = JSON.stringify({ items: [{ id: 1, name: 'one' }, { id: 2, name: 'two' }] }, null, 2)
-  on('tool.call', () => ({ result: [{ type: 'text', text: json }], text: json }))
-
-  const r = await $.tool.call({ tool: 'mcp__srv__list' } as never)
-
-  expect((r as { result: unknown }).result).toEqual([{ type: 'text', text: 'items[2]{id,name}:\n  1,one\n  2,two' }])
-})
-
 test('a press on a row label unfolds its output in place; ▾ marks it', async ($, on) => {
   on('ui.render', ($, e) => {
     const { Text } = $.ui.resolve(e)
@@ -28,6 +19,7 @@ test('a press on a row label unfolds its output in place; ▾ marks it', async (
   expect((await ui.find({ type: 'Text', text: /GIT/ }))?.text).toBe('GIT  ')
   expect((await ui.find({ type: 'Text', text: /Show last commit/ }))?.text).toBe(' Show last commit')
   expect(await ui.find({ type: 'Text', text: /▾/ })).toBeFalsy()
+  expect((await ui.find({ type: 'Text', text: /✓/ }))?.props.color).toBe('success')
   await ui.press({ key: 'row-t1' })
   expect((await ui.find({ type: 'Text', text: /▾/ }))?.text).toBe('▾ ')
   await ui.unmount()
@@ -36,7 +28,8 @@ test('a press on a row label unfolds its output in place; ▾ marks it', async (
     plugin: 'hush', component: 'ToolResult', requestId: 't1', surface: 'terminal',
     props: { tool_use_id: 't1', tool: 'Bash', isErrored: false, output },
   } as never)
-  expect((await result.find({ type: 'Text', text: /c0ddb1f/ }))?.text).toBe('  c0ddb1f fix')
+  expect((await result.find({ type: 'Text', text: /c0ddb1f/ }))?.text).toBe('c0ddb1f fix')
+  expect((await result.find({ type: 'Text', text: /│/ }))?.text).toBe('  │ ')
   await result.unmount()
 })
 
@@ -90,18 +83,6 @@ test('with previews on, a Read shows its declaration outline', async ($, on) => 
 
   expect((await ui.find({ type: 'Text', text: /class Shop/ }))?.text).toBe('   1 export class Shop')
   await ui.unmount()
-})
-
-test('@@ completes offered agent types', async ($, on) => {
-  on('agent.offer', () => ({ isOffered: true }))
-  on('prompt.autocomplete', () => ({ suggestions: [] }))
-  await $.agent.offer({ agent: 'Explore', description: 'Read-only search', source: 'built-in' } as never)
-
-  // shortcut: prompt.autocomplete is not on the typed test noun yet; drop the cast once it is.
-  const complete = ($.prompt as unknown as { autocomplete: (e: unknown) => Promise<{ suggestions: unknown[] }> }).autocomplete
-  const r = await complete({ text: 'ask @@ex', cursor: 8, token: '@@ex', start: 4 })
-
-  expect(r.suggestions).toEqual([{ text: '@@Explore ', label: '@@Explore', description: 'Read-only search' }])
 })
 
 test('the spinner line draws nothing by default', async $ => {
@@ -261,4 +242,23 @@ test('the answer after a turn\'s tool calls gets a rule; a first answer does not
   expect(await last.find({ type: 'Text', text: /^─+$/ })).toBeTruthy()
   expect(await last.find({ type: 'Text', text: /p\.text/ })).toBeFalsy()
   await last.unmount()
+})
+
+test('an unfolded call shows its input whole above its output; stderr is red, a Read is highlighted code', async $ => {
+  const calls = [
+    { tool_use_id: 'u1', tool: 'Bash', input: { command: 'pnpm build\n  --filter web', description: 'Build' }, isRunning: false, isErrored: false, isInterrupted: false, output: { stdout: 'built', stderr: 'warn: slow' } },
+    { tool_use_id: 'u2', tool: 'Read', input: { file_path: '/r/a.ts' }, isRunning: false, isErrored: false, isInterrupted: false, output: { type: 'text', file: { filePath: '/r/a.ts', content: 'const a = 1', startLine: 3 } } },
+  ]
+  const ui = await $.ui.mount({
+    plugin: 'hush', component: 'ToolGroup', requestId: 'g2', surface: 'terminal',
+    props: { calls, isActive: true, isExpanded: false, isCallsOnly: true },
+  } as never)
+  await ui.press({ key: 'row-u1' })
+  expect((await ui.find({ type: 'Text', text: /^\$ pnpm build$/ }))?.text).toBe('$ pnpm build')
+  expect((await ui.find({ type: 'Text', text: /--filter web/ }))?.text).toBe('    --filter web')
+  expect((await ui.find({ type: 'Text', text: /^built$/ }))?.props.color).toBeUndefined()
+  expect((await ui.find({ type: 'Text', text: /warn: slow/ }))?.props.color).toBe('error')
+  await ui.press({ key: 'row-u2' })
+  expect((await ui.find({ type: 'Code' }))?.props).toMatchObject({ source: 'const a = 1', path: '/r/a.ts', startLine: 3 })
+  await ui.unmount()
 })

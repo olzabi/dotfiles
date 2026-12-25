@@ -5,7 +5,7 @@ import { ctxColor, duration, estimate, shortModel, tokens } from './format'
 import { parseHint } from './register'
 import { kindSummary } from './session'
 import { faultsOf, gist, nextFault, promptText, target } from './trace'
-import { busiest, drift, ownerOf, parseAheadBehind, parseWorktrees } from './worktrees'
+import { drift, parseAheadBehind, parseWorktrees } from './worktrees'
 import { ago, cacheStep, countDirty, hitOf, limitLabel, meter, orderLimits, parseRevParse, spark, until, usd } from './usage'
 
 test('the live hint splits into vim and permission badges and plain parts without marks', () => {
@@ -269,15 +269,11 @@ test('kind summaries add up a plugin by kind', () => {
   expect(kindSummary([{ name: 'a', tokens: 1000, note: 'skill' }, { name: 'b', tokens: 2000, note: 'skill' }, { name: 'srv', tokens: 300, note: 'MCP' }])).toBe('skills 3.0k (2)   srv 300')
 })
 
-test('worktree output reads into paths, branches, drift and owners', () => {
+test('worktree output reads into paths, branches and drift', () => {
   const porcelain = 'worktree /r\nHEAD a\nbranch refs/heads/dev\n\nworktree /r/.claude/worktrees/x\nHEAD b\ndetached\n'
   expect(parseWorktrees(porcelain)).toEqual([{ path: '/r', branch: 'dev' }, { path: '/r/.claude/worktrees/x', branch: null }])
   expect(parseAheadBehind('2\t5\n')).toEqual({ behind: 2, ahead: 5 })
   expect(parseAheadBehind('')).toBeUndefined()
-  expect(ownerOf('/r/.claude/worktrees/x/src', ['/r', '/r/.claude/worktrees/x'])).toBe('/r/.claude/worktrees/x')
-  expect(ownerOf('/r/apps', ['/r', '/r/.claude/worktrees/x'])).toBe('/r')
-  expect(ownerOf('/elsewhere', ['/r'])).toBeUndefined()
-  expect(busiest(['idle', 'working', 'odd'])).toBe('working')
   const t = { path: '/r', branch: 'dev', isCurrent: true }
   expect([drift(t), drift({ ...t, ahead: 0, behind: 0 }), drift({ ...t, ahead: 2, behind: 1 })]).toEqual(['no upstream', 'even', '↑2 ↓1'])
 })
@@ -286,7 +282,7 @@ test('the worktrees pane draws one row per worktree with the current one marked'
   seed(on as never, {
     trees: [
       { path: '/r', branch: 'dev', isCurrent: true, dirty: 3, ahead: 0, behind: 2 },
-      { path: '/r/w', branch: 'feat/catalog-engine', isCurrent: false, dirty: 0, agent: 'working' },
+      { path: '/r/w', branch: 'feat/catalog-engine', isCurrent: false, dirty: 0 },
     ],
     treesAt: Date.now() - 12_000,
   })
@@ -294,7 +290,6 @@ test('the worktrees pane draws one row per worktree with the current one marked'
   expect((await ui.find({ type: 'Text', text: /^Worktrees/ }))?.text).toBe('Worktrees (2)')
   expect(await ui.find({ type: 'Text', text: /^●dev/ })).toBeTruthy()
   expect((await ui.find({ type: 'Text', text: /^↓2/ }))?.text?.trim()).toBe('↓2')
-  expect((await ui.find({ type: 'Text', text: /^agent/ }))?.text).toBe('agent working')
   expect((await ui.find({ type: 'Text', text: /^here$/ }))).toBeTruthy()
   await ui.unmount()
 })

@@ -1,21 +1,22 @@
 # hush
 
-Compact transcript rows for Claude Code, plus a harness-neutral layer for agent history: a call ledger, token trimming, analysis and digests. Roadmap and measurements: `PLAN.md`.
+Compact transcript rows for Claude Code. The mod only draws: it changes nothing the model reads and no tool result. The `hush` CLI in `bin/` is a separate layer for agent history (transcripts, a call ledger, digests). Roadmap and measurements: `PLAN.md`.
 
 ## In Claude Code (the mod)
 
-`/hush` opens the panel; every feature is a toggle there. On by default:
+`/hush` opens the panel. `/hush cards | lines | group | cycle` picks how tool rows draw, `/hush collapse` folds every unfolded row, and `/hush bg assistant|tool <preset>|#rrggbb` sets a background.
 
-| Toggle (key) | What it changes for the model |
-| --- | --- |
-| Trim output (`r`) | Bash stdout past 160 lines / 20k chars → head + tail; the whole is saved first to `~/.cache/hush/<session>/<call>.txt`. Unchanged re-read of a range → one pointer. |
-| Call ledger (`l`) | Every call to `~/.local/state/hush/<session>/`; `mcp__hush__trace`; a recap after compaction, for the main loop and for each subagent that compacts. |
-| Loop guard (`u`) | Third identical failure in a row, or third identical Grep/Glob with no edit between → a note. |
-| Route reads (`w`) | Whole-file Read of a code/data file ≥60 kB is refused once with the outline-first way; repeating it passes. |
-| Project brief (`b`) | Calls that failed the same way 3+ times in this project in the last 7 days (`hush brief`), in the main loop's prompt and with each subagent's first call. |
-| Turn summary (`y`) | `∑ last turn: …` above the prompt (UI only). |
+| Toggle (key) | What it draws | Default |
+| --- | --- | --- |
+| Last prompt (`p`) | Your latest prompt above the editor while a turn runs. | on |
+| Thinking (`t`) | The first and last sentence of the latest thought above the editor. | on |
+| Spinner (`s`) | The engine's animated working line. | off |
+| Fold narration (`n`) | Text between tool calls as one line; a click unfolds it. | on |
+| Tight rows (`g`) | Experimental: tool rows and folded lines drawn over the blank line above them. | off |
+| Previews (`v`) | A few lines of each result under its row; off folds a call to its row. | off |
+| Outlines (`d`) | Declarations of reads and writes, and what an edit touched. Needs Previews. | on |
 
-`/hush stats` shows calls logged and characters kept from the model.
+A click on a row's label unfolds the call in place: its input, then its output. ctrl+o still shows the engine's own transcript.
 
 ## Everywhere else (`hush` CLI, `~/Dotfiles/bin/hush`)
 
@@ -27,11 +28,16 @@ hush tree <session> [--full]          span tree from the ledger
 hush board --hours 6                  sessions active across projects/worktrees
 hush digest --days 7                  weekly note into ~/wiki/raw/hush
 hush mcp                              stdio MCP server: trace, tree, board, analyze
-hush brief --project ~/Projects/x     calls that keep failing there (what the mod tells agents)
+hush brief --project ~/Projects/x     calls that keep failing there
+hush lessons --project ~/Projects/x   failures recurring across sessions, as rules; --accept 1,3 adds them to its CLAUDE.md
+hush effect [--project DIR]           sessions by feature held out: tokens/call, fail %, repeat-fail %, subagent re-reads
+hush context --recent 30              first-call context; enabled plugins, MCP servers, skills by use (0 = cut candidate)
+hush corrections --recent 100         your prompts that corrected the agent
+hush refusals [--project DIR]         policy/classifier refusals by reason
 hush gc                               drop trimmed outputs >14d, ledgers >90d (digest runs it)
 ```
 
-In Claude Code the same commands run as `/hush wiki init`, `/hush board`, `/hush digest`, …
+Claude Code sessions no longer write the ledger, so `trace`, `tree`, `board`, `brief` and `effect` cover pi and OMP sessions and older Claude ones. `replay`, `stats` and `analyze` read transcripts and still cover Claude.
 
 ## Other harnesses
 

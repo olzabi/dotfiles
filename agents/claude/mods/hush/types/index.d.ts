@@ -1,12 +1,12 @@
 export type Mode = 'cards' | 'lines' | 'group'
-export type Toggle = 'prompt' | 'thinking' | 'mentions' | 'toon' | 'outlines' | 'previews' | 'spinner' | 'narration' | 'tight' | 'trim' | 'trace' | 'guards' | 'summary' | 'route' | 'brief'
+export type Toggle = 'prompt' | 'thinking' | 'outlines' | 'previews' | 'spinner' | 'narration' | 'tight'
 // Partial: a toggle missing from an older saved value reads as its default.
 export type Toggles = Partial<Record<Toggle, boolean>>
 export type Target = 'assistant' | 'tool'
 // Each target's background: a preset name or `#rrggbb`; absent is off.
 export type Backgrounds = Partial<Record<Target, string>>
 
-// One tool call in the ledger (`hooks/agent.ts`).
+// One tool call in the CLI's ledger (`core/ledger.ts`); the mod keeps only `CallSeen`.
 export type CallEntry = {
   id: string;
   // Absent on the main loop.
@@ -27,6 +27,9 @@ export type CallEntry = {
   sig?: string;
 };
 
+// A call as its row needs it: when it started and what the row says.
+export type CallSeen = Pick<CallEntry, 'id' | 'label' | 'what' | 'at'>
+
 export type TurnStats = { calls: number; failed: number; edited: string[]; agents: number; saved: number };
 
 declare module 'claude-code' {
@@ -43,20 +46,8 @@ declare module 'claude-code' {
       // Answers that followed a turn's tool calls (flattened), the last 200.
       finals: string[]
       backgrounds: Backgrounds
-      // Tool calls of the session for the UI and mcp__hush__trace: the main loop's last 300, each subagent's last 40.
-      // The whole history is the ledger on disk (core/ledger.ts).
-      trace: CallEntry[]
-      // Characters kept from the model, by rule (trim, read, toon).
-      saved: Record<string, number>
-      // A compaction happened; the next main-loop call or prompt carries the recap.
-      pendingRecap: boolean
-      // When the current main turn started (ms); its calls are the ledger's from then.
-      turnFrom: number
-      lastTurn: TurnStats | null
-      // The main turn now running and the saved total when it began (survive a reload mid-turn).
-      turnState: { id: string | null; savedAtStart: number }
-      // When each loop ('' main) last compacted: searches before it are out of context.
-      compactedAt: Record<string, number>
+      // Tool calls the session saw, the last 300: each row's start time, a background task's label.
+      trace: CallSeen[]
     }
   }
 }

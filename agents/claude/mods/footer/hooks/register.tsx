@@ -102,7 +102,7 @@ async function readRepo($: EngineInterface) {
 // is tried at start and again on a timer until it holds (as hush does); the buttons work meanwhile.
 const COMMANDS = [
   { name: 'harness', description: 'Session pane: context, plugins and cache, on keys 1-3' },
-  { name: 'worktrees', description: 'Worktrees pane: every worktree with its changes and upstream; lazygit or herdr workspace on a key' },
+  { name: 'worktrees', description: 'Worktrees pane: every worktree with its changes, upstream and last commit' },
 ]
 const registered = new Set<string>()
 async function ensureCommands($: EngineInterface, left = 20): Promise<void> {

@@ -1,3 +1,4 @@
+@~/.agents/AGENTS.md
 
 ## Output style (reader has ADHD)
 
