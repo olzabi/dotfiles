@@ -1,0 +1,17 @@
+{
+  "ui": {
+    "background": "#d3ceca",
+    "raised": "#c7c2be",
+    "selection": "#bab6b1",
+    "border": "#a09b97",
+    "foreground": "#3a3633",
+    "muted": "#5c5954",
+    "accent": "#00695d",
+    "accent_foreground": "#d3ceca"
+  },
+  "cursor": "#00695d",
+  "ansi": [
+    "#d3ceca", "#a1413c", "#006737", "#784a00", "#006a6c", "#655d6c", "#00695d", "#3a3633",
+    "#77736f", "#913948", "#00581b", "#4e4900", "#0f5d5f", "#5d5464", "#056155", "#120f0c"
+  ]
+}

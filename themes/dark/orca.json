@@ -1,0 +1,17 @@
+{
+  "ui": {
+    "background": "#1c1c1c",
+    "raised": "#262626",
+    "selection": "#303030",
+    "border": "#404040",
+    "foreground": "#c0c0c0",
+    "muted": "#858585",
+    "accent": "#83b7ad",
+    "accent_foreground": "#1c1c1c"
+  },
+  "cursor": "#83b7ad",
+  "ansi": [
+    "#1c1c1c", "#ff7b72", "#8cc9a0", "#f2c879", "#66b2b2", "#a8a0b0", "#83b7ad", "#c0c0c0",
+    "#585858", "#ffb3ba", "#baffc9", "#ffffba", "#b2d8d8", "#c9bfd1", "#a6d3c9", "#f1f1f1"
+  ]
+}

@@ -1,0 +1,168 @@
+#!/usr/bin/env node
+// zoe-terminal: one zoetrope graph for a live terminal: the Claude session in it (or the job it is attached to), and
+// every claude --bg job that session started, with their workflow agents. zoe draws one session, so this builds a
+// folder of links shaped like one (real folders, linked files: zoe skips linked folders) and keeps adding to it.
+// A job belongs to the session whose transcript holds its start answer ("claude attach <id>" / "backgrounded · <id>")
+// at the job's creation time. The job's environment is no evidence: it inherits the daemon's, from another session.
+// Usage: zoe-terminal [<session id> | --terminal <orca handle>] [--inspect | --selftest]   (default: this terminal)
+import fs from "node:fs";
+import path from "node:path";
+import os from "node:os";
+import assert from "node:assert";
+import { spawn, spawnSync } from "node:child_process";
+
+const HOME = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude");
+const START = /(?:claude attach |backgrounded · )([0-9a-f]{8})\b/g;
+const ENDED = 30 * 60e3 /* as claude-live */, LOST = 24 * 3600e3;
+
+const ls = (d) => { try { return fs.readdirSync(d); } catch { return []; } };
+const read = (f, enc = "utf8") => { try { return fs.readFileSync(f, enc); } catch { return ""; } };
+const json = (f) => { try { return JSON.parse(read(f)); } catch { return null; } };
+export const job = (id) => json(path.join(HOME, "jobs", id, "state.json"));
+
+// [job id, time] of every start answer in transcript lines. Only tool results count: prose may quote an id.
+export function starts(lines) {
+  const out = [];
+  for (const l of lines) {
+    if (!l.includes("claude attach ") && !l.includes("backgrounded · ")) continue;
+    let e; try { e = JSON.parse(l); } catch { continue; }
+    if (e.type !== "user" || !e.toolUseResult) continue;
+    for (const m of JSON.stringify(e.toolUseResult).matchAll(START)) out.push([m[1], Date.parse(e.timestamp)]);
+  }
+  return out;
+}
+export const startedHere = (time, createdAt) => Math.abs(time - Date.parse(createdAt)) < 60e3;
+
+// A finished job stays 30 min, any other one until it has been silent for a day.
+export function shown(j, now) {
+  const age = now - Date.parse(j.updatedAt);
+  return age < (["done", "stopped"].includes(j.state) ? ENDED : LOST);
+}
+
+export function logOf(session) {
+  for (const p of ls(path.join(HOME, "projects"))) {
+    const f = path.join(HOME, "projects", p, session + ".jsonl");
+    if (fs.existsSync(f)) return f;
+  }
+  return null;
+}
+
+// The session in an Orca terminal, from the processes that carry its handle. Claude's own children carry it too, so
+// only a live sessions/<pid>.json or a "claude attach" counts.
+function sessionIn(handle) {
+  for (const pid of ls("/proc").filter((p) => /^\d+$/.test(p))) {
+    if (!read("/proc/" + pid + "/environ", "latin1").split("\0").includes("ORCA_TERMINAL_HANDLE=" + handle)) continue;
+    const args = read("/proc/" + pid + "/cmdline").split("\0"), at = args.indexOf("attach");
+    if (path.basename(args[0]) === "claude" && at > 0 && job(args[at + 1])) return job(args[at + 1]).sessionId;
+    const s = json(path.join(HOME, "sessions", pid + ".json"));
+    if (s && s.kind !== "bg") return s.sessionId;
+  }
+  return null;
+}
+
+function link(from, to) {
+  if (fs.existsSync(from) && !fs.lstatSync(to, { throwIfNoEntry: false })) fs.symlinkSync(from, to);
+}
+const recent = (f) => Date.now() - (fs.statSync(f, { throwIfNoEntry: false })?.mtimeMs ?? 0) < ENDED;
+// Agents (or a whole run, when `all`) silent for 30 min stay out: a long session has hundreds.
+function linkDir(from, to, all) {
+  const names = ls(from).filter((f) => /\.jsonl?$/.test(f) && (all || recent(path.join(from, f.replace(".meta.json", ".jsonl")))));
+  if (!names.length) return;
+  fs.mkdirSync(to, { recursive: true });
+  for (const f of names) link(path.join(from, f), path.join(to, f));
+}
+
+// One per session in the graph: reads what its transcript gained and remembers the jobs it started.
+export class Session {
+  constructor(log) { this.log = log; this.dir = log.slice(0, -6); this.offset = 0; this.rest = Buffer.alloc(0); this.jobs = new Set(); }
+  scan() {
+    const size = fs.statSync(this.log).size;
+    if (size <= this.offset) return;
+    const buf = Buffer.alloc(size - this.offset), fd = fs.openSync(this.log, "r");
+    const n = fs.readSync(fd, buf, 0, buf.length, this.offset);
+    fs.closeSync(fd);
+    this.offset += n;
+    const all = Buffer.concat([this.rest, buf.subarray(0, n)]), end = all.lastIndexOf(10) + 1;
+    this.rest = all.subarray(end);
+    for (const [id, time] of starts(all.toString("utf8", 0, end).split("\n"))) {
+      const j = job(id);
+      if (j && startedHere(time, j.createdAt)) this.jobs.add(id);
+    }
+  }
+}
+
+function view(id, log) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "zoe-terminal-")), subs = path.join(root, id, "subagents");
+  fs.mkdirSync(subs, { recursive: true });
+  link(log, path.join(root, id + ".jsonl"));
+  const top = new Session(log), known = new Map(), labels = new Map();
+  const add = (s, name) => {
+    s.scan();
+    const from = path.join(s.dir, "subagents"), runs = ls(path.join(from, "workflows"));
+    linkDir(from, subs, false);
+    for (const r of runs) {
+      if (!labels.has(r) && !ls(path.join(from, "workflows", r)).some((f) => recent(path.join(from, "workflows", r, f)))) continue;
+      // zoe names a group after its folder; the session itself names its own runs by id.
+      if (!labels.has(r)) labels.set(r, name ? (name.replace(/^factory: /, "").replaceAll("/", "∕").slice(0, 60) + " " + r.slice(0, 11)) : r);
+      linkDir(path.join(from, "workflows", r), path.join(subs, "workflows", labels.get(r)), true);
+    }
+    // A job with a workflow is its group; any other job is a node of its own.
+    if (name && !runs.length) {
+      const base = path.join(subs, "agent-" + path.basename(s.dir));
+      if (!fs.existsSync(base + ".meta.json")) fs.writeFileSync(base + ".meta.json", JSON.stringify({ agentType: "bg job", description: name }));
+      link(s.log, base + ".jsonl");
+    }
+    for (const j of s.jobs) {
+      const st = job(j);
+      if (!st || !shown(st, Date.now()) || st.sessionId === id) continue;
+      if (!known.has(j)) {
+        const l = logOf(st.sessionId);
+        if (!l) continue;
+        known.set(j, new Session(l));
+        add(known.get(j), st.name || j);
+      }
+    }
+  };
+  const update = () => {
+    add(top, null);
+    for (const [j, s] of [...known]) add(s, job(j)?.name || j);
+  };
+  update();
+  return { root, file: path.join(root, id + ".jsonl"), update };
+}
+
+function selftest() {
+  const t = "2026-12-01T16:22:04.660Z";
+  const answer = JSON.stringify({ type: "user", timestamp: t, toolUseResult: { stdout: "started: claude attach 492fcac5, claude logs 492fcac5" } });
+  const prose = JSON.stringify({ type: "assistant", timestamp: t, message: "run claude attach 492fcac5" });
+  assert.deepEqual(starts([answer, prose, "junk claude attach 492fcac5"]), [["492fcac5", Date.parse(t)]]);
+  assert(startedHere(Date.parse(t), "2026-12-01T16:22:04.563Z") && !startedHere(Date.parse(t), "2026-12-01T16:00:00Z"), "a later mention is not a start");
+  const now = Date.parse(t), ago = (ms) => new Date(now - ms).toISOString();
+  assert(shown({ state: "done", updatedAt: ago(ENDED - 1) }, now) && !shown({ state: "done", updatedAt: ago(ENDED + 1) }, now));
+  assert(shown({ state: "working", updatedAt: ago(ENDED + 1) }, now) && !shown({ state: "blocked", updatedAt: ago(LOST + 1) }, now));
+  console.log("ok");
+}
+
+if (import.meta.main) main();
+
+function main() {
+  const args = process.argv.slice(2);
+  if (args.includes("--selftest")) { selftest(); process.exit(0); }
+  const inspect = args.includes("--inspect"), at = args.indexOf("--terminal");
+  const id = at >= 0 || !args[0] || args[0].startsWith("--")
+    ? sessionIn(at >= 0 ? args[at + 1] : process.env.ORCA_TERMINAL_HANDLE)
+    : args[0];
+  const log = id && logOf(id);
+  if (!log) { console.error("zoe-terminal: no Claude session " + (id ? "log for " + id : "in this terminal")); process.exit(1); }
+
+  const v = view(id, log);
+  process.on("exit", () => fs.rmSync(v.root, { recursive: true, force: true }));
+  if (inspect) process.exitCode = spawnSync("zoe", ["inspect", v.file], { stdio: "inherit" }).status ?? 1;
+  else {
+    const zoe = spawn("zoe", [v.file, "--follow"], { stdio: "inherit" });
+    const timer = setInterval(() => { try { v.update(); } catch (e) { if (process.env.ZOE_TERMINAL_DEBUG) console.error(e); } }, 3000);
+    for (const s of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(s, () => zoe.kill(s));
+    zoe.on("error", (e) => { console.error("zoe-terminal: " + e.message); process.exit(1); });
+    zoe.on("exit", (c) => { clearInterval(timer); process.exit(c ?? 0); });
+  }
+}

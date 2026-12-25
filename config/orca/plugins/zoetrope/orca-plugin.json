@@ -1,0 +1,61 @@
+{
+  "manifestVersion": 2,
+  "id": "zoetrope",
+  "name": "Zoetrope",
+  "version": "0.5.0",
+  "description": "A Jobs panel of this workspace's Claude sessions and the claude --bg jobs they started, and their zoe graphs (Mod+Shift+Z).",
+  "engines": {
+    "orca": ">=1.4.259"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "capabilities": [
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "workspace:write"
+    },
+    {
+      "kind": "terminal:send"
+    },
+    {
+      "kind": "agent:read"
+    }
+  ],
+  "contributes": {
+    "panels": [
+      {
+        "id": "jobs",
+        "title": "Jobs",
+        "icon": "activity",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ],
+    "commands": [
+      {
+        "id": "zoetrope.open",
+        "title": "Zoetrope: graph of this terminal and its jobs",
+        "when": "workspace"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "zoetrope.open",
+        "key": "Mod+Shift+Z",
+        "when": "workspace"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "zoe",
+        "text": "zoe",
+        "icon": "activity",
+        "tooltip": "Zoetrope graph of this terminal and its jobs",
+        "command": "zoetrope.open"
+      }
+    ]
+  }
+}
