@@ -10,7 +10,7 @@ spawn-sh-at-startup "~/Dotfiles/bin/niri-home-workspaces"
 // order here doesn't matter. Chromium restores its own windows; move the video one to the small monitor by hand.
 spawn-sh-at-startup "niri msg action focus-workspace dev"
 spawn-at-startup "chromium"
-spawn-at-startup "orca-ide"
+spawn-at-startup "orca-ide" "open"
 spawn-at-startup "Telegram"
 spawn-at-startup "discord"
 // Containers come back through the user podman.socket + podman-restart.service (no Podman Desktop needed).

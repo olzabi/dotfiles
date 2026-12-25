@@ -9,7 +9,7 @@ binds {
     Mod+C { center-column; }
 
     Mod+Q { spawn "kitty" "-e" "tmux" "new-session" "-A" "-s" "main"; }
-    Mod+Shift+Q { spawn "orca-ide"; }   // opens or raises the Orca window
+    Mod+Shift+Q { spawn "orca-ide" "open"; }   // opens or raises the Orca window
     Mod+Shift+Slash { show-hotkey-overlay; }
     Mod+Shift+P { power-off-monitors; }
     Mod+Shift+A { screenshot; }
